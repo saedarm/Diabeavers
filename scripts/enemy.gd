@@ -28,6 +28,11 @@ var _rise_left := 0.0
 var _t := 0.0
 var _dead := false
 var _anim_once := 0.0
+var _repath := 0.0
+var _stuck_check := 0.0
+var _stuck_for := 0.0
+var _last_pos := Vector3.ZERO
+var _busy := false   # chewing or attacking on purpose: not stuck
 
 
 func _ready() -> void:
@@ -46,8 +51,9 @@ func _ready() -> void:
 	_model = Visuals.make(kind, _placeholder)
 	add_child(_model)
 	_agent = NavigationAgent3D.new()
-	_agent.path_desired_distance = 0.6
-	_agent.target_desired_distance = 1.0
+	_agent.path_desired_distance = 0.5
+	_agent.target_desired_distance = 0.8
+	_agent.path_max_distance = 2.0
 	_agent.radius = cap.radius
 	add_child(_agent)
 	var r: int = main.run.round_num
@@ -57,6 +63,9 @@ func _ready() -> void:
 		speed *= Run.speed_tier(r, randf())
 	if kind == "golem":
 		hp = Run.enemy_hp(maxi(r, 10)) * stats["hp"]
+	var diff: Dictionary = Tuning.DIFFICULTY[Settings.value("difficulty")]
+	hp *= diff["hp"]
+	speed *= diff["speed"]
 	_groan_timer = randf_range(0.5, Tuning.GROAN_MAX)
 	if riser:
 		_state = State.RISING
@@ -77,6 +86,7 @@ func _physics_process(delta: float) -> void:
 	if not is_on_floor() and _state != State.RISING:
 		velocity.y -= 9.8 * delta
 	var gary: Gary = main.gary
+	_busy = false
 	match _state:
 		State.RISING:
 			_rise_left -= delta
@@ -94,6 +104,7 @@ func _physics_process(delta: float) -> void:
 				_state = State.BREAKING
 		State.BREAKING:
 			_stop()
+			_busy = true
 			if barricade.logs <= 0:
 				_state = State.ENTER
 			else:
@@ -112,19 +123,87 @@ func _physics_process(delta: float) -> void:
 			var wall := _wall_in_the_way()
 			if wall:
 				_stop()
+				_busy = true
 				_model.rotation.y = atan2(-(wall.global_position.x - global_position.x), -(wall.global_position.z - global_position.z))
 				if wall.chew(Tuning.DAM_WALL_CHEW_DPS * delta * (3.0 if kind == "moose" or kind == "crew" else 1.0)):
 					Sfx.play_at("chew", global_position, 0.8)
 				_try_attack(gary, 1.4)
 				move_and_slide()
 				return
-			_agent.target_position = gary.global_position
-			var next := _agent.get_next_path_position()
-			if global_position.distance_to(gary.global_position) < 2.5:
-				next = gary.global_position
-			_walk_toward(next, 1.1)
+			_chase(gary, delta)
 			_try_attack(gary, 1.4)
+	if _state != State.RISING and _state != State.BREAKING:
+		var push := _separation()
+		velocity.x += push.x * speed
+		velocity.z += push.z * speed
 	move_and_slide()
+	_check_stuck(gary, delta)
+
+
+## Follows the navmesh toward Gary. Waypoints are walked through, not stopped at
+## (stopping short of a corner waypoint used to freeze zombies at every doorway).
+func _chase(gary: Gary, delta: float) -> void:
+	var to_gary := gary.global_position - global_position
+	to_gary.y = 0.0
+	var dist := to_gary.length()
+	if dist < Tuning.ENEMY_DIRECT_RANGE:
+		var lunge := Tuning.ENEMY_LUNGE_MULT if dist < 3.0 else 1.0
+		_walk_toward(gary.global_position, 0.9, lunge)
+		if dist <= 1.0:
+			_busy = true
+		return
+	_repath -= delta
+	if _repath <= 0.0:
+		_repath = 0.25
+		_agent.target_position = gary.global_position
+	var next := _agent.get_next_path_position()
+	var flat := next - global_position
+	flat.y = 0.0
+	if _agent.is_navigation_finished() or flat.length() < 0.05:
+		next = gary.global_position  # no path yet: head straight at him
+	_walk_toward(next, 0.0)
+
+
+## Pushes zombies apart so they spread out and surround Gary instead of stacking.
+func _separation() -> Vector3:
+	var push := Vector3.ZERO
+	for node in get_tree().get_nodes_in_group("enemies"):
+		if node == self:
+			continue
+		var d: Vector3 = global_position - (node as Node3D).global_position
+		d.y = 0.0
+		var l := d.length()
+		if l > 0.001 and l < Tuning.ENEMY_SPACING:
+			push += d / l * (1.0 - l / Tuning.ENEMY_SPACING)
+	return push * 0.6
+
+
+## A zombie that hasn't moved for a while (wedged on a prop, lost behind a wall)
+## climbs back out of the ground somewhere near Gary, like Zombies does.
+func _check_stuck(gary: Gary, delta: float) -> void:
+	_stuck_check -= delta
+	if _stuck_check > 0.0:
+		return
+	_stuck_check = 1.0
+	var moved := global_position.distance_to(_last_pos)
+	_last_pos = global_position
+	if _busy or _state == State.RISING or moved > 0.35 or gary.is_down():
+		_stuck_for = 0.0
+		return
+	_stuck_for += 1.0
+	if _stuck_for >= Tuning.ENEMY_STUCK_TIME or global_position.y < -5.0:
+		_stuck_for = 0.0
+		var spot: Vector3 = main.map.riser_spot(gary.global_position, 6.0)
+		if spot == Vector3.INF:
+			spot = barricade.spawn_point()
+			_state = State.OUTSIDE
+		else:
+			_state = State.RISING
+			_rise_left = 1.6
+			_model.position.y = -1.6
+		global_position = spot + Vector3(randf_range(-1, 1), 0.05, randf_range(-1, 1))
+		velocity = Vector3.ZERO
+		_last_pos = global_position
 
 
 ## hit_pos lets the game check for headshots; Vector3.INF means "not a bullet".
@@ -235,15 +314,15 @@ func _groan(delta: float) -> void:
 
 
 ## Moves toward target; returns true when within `stop`.
-func _walk_toward(target: Vector3, stop := 0.3) -> bool:
+func _walk_toward(target: Vector3, stop := 0.3, mult := 1.0) -> bool:
 	var to := target - global_position
 	to.y = 0.0
-	if to.length() <= stop:
+	if to.length() <= stop or to.length() < 0.001:
 		_stop()
 		return true
 	var dir := to.normalized()
-	velocity.x = dir.x * speed
-	velocity.z = dir.z * speed
+	velocity.x = dir.x * speed * mult
+	velocity.z = dir.z * speed * mult
 	_model.rotation.y = atan2(-dir.x, -dir.z)
 	if crawler:
 		_model.position.y = 0.15 + absf(sin(_t * 5.0)) * 0.05

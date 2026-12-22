@@ -3,11 +3,11 @@ class_name Tuning
 
 # ---------------------------------------------------------------- rounds
 const ROUND_BREAK := 8.0          # seconds between rounds
-const MAX_ALIVE := 24
+const MAX_ALIVE := 28
 const DOCTOR_EVERY := 5           # Dr. Heron after rounds 5, 10, 15...
 const MOOSE_ROUND_EVERY := 7      # rounds 7, 14, 21 are moose rounds
 const BOSS_EVERY := 10            # crew boss joins rounds 10, 20...
-const POWERUP_CHANCE := 0.04
+const POWERUP_CHANCE := 0.03
 const RISER_CHANCE := 0.4         # share of zombies that climb out of the ground inside opened rooms
 const CRAWLER_CHANCE := 0.3       # explosive hits that don't kill can take a zombie's legs
 const HEADSHOT_MULT := 2.0
@@ -88,7 +88,7 @@ const CHOMP_TIME := 30.0
 # ---------------------------------------------------------------- Gary
 const BASE_HITS := 3
 const JUGG_HITS := 5
-const HIT_REGEN_DELAY := 4.0
+const HIT_REGEN_DELAY := 5.0
 const REVIVE_TIME := 3.0
 const WALK_SPEED := 4.5
 const SPRINT_MULT := 1.5
@@ -105,7 +105,19 @@ const MELEE_RANGE := 2.2
 const MELEE_DAMAGE := 150.0
 const MELEE_COOLDOWN := 0.6
 const REBUILD_TIME := 1.0         # seconds per log
-const ENEMY_HIT_COOLDOWN := 1.2
+const ENEMY_HIT_COOLDOWN := 0.9
+const ENEMY_DIRECT_RANGE := 3.5   # inside this, zombies stop pathing and go straight for Gary
+const ENEMY_LUNGE_MULT := 1.3     # speed boost in the last 3 m
+const ENEMY_SPACING := 1.1        # zombies push apart inside this distance
+const ENEMY_STUCK_TIME := 4.0     # seconds without moving before a zombie re-rises near Gary
+const SPAWN_INTERVAL_START := 1.6
+const SPAWN_INTERVAL_PER_ROUND := 0.1
+const SPAWN_INTERVAL_MIN := 0.25
+const DIFFICULTY := {
+	"easy": {"name": "Mild (Diet)", "hp": 0.75, "speed": 0.85, "spawn": 1.3},
+	"normal": {"name": "Regular", "hp": 1.0, "speed": 1.0, "spawn": 1.0},
+	"hard": {"name": "Full Sugar", "hp": 1.25, "speed": 1.12, "spawn": 0.75},
+}
 
 # ---------------------------------------------------------------- blood sugar (mg/dL-ish)
 const SUGAR_START := 110.0

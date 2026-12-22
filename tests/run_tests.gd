@@ -142,7 +142,7 @@ func _test_round_rules() -> void:
 	_check(Run.enemy_hp(2) > Run.enemy_hp(1), "enemies get tougher")
 	_check(Run.enemy_hp(15) > Run.enemy_hp(9), "and keep getting tougher after 9")
 	_check(Run.enemy_count(5) > Run.enemy_count(1), "more enemies each round")
-	_check(Run.enemy_speed(30) <= 5.0, "speed caps")
+	_check(Run.enemy_speed(30) <= 5.5, "speed caps")
 	_check(Run.is_moose_round(7) and not Run.is_moose_round(6), "round 7 is a moose round")
 	_check(Run.pick_kind(7, 0.9) == "moose", "moose rounds are all moose")
 	_check(Run.pick_kind(1, 0.0) == "zombeaver" and Run.pick_kind(1, 0.9) == "zombeaver", "round 1 is only zombeavers")

@@ -171,6 +171,9 @@ func rebake(threaded := true) -> void:
 func open_area(area: String) -> void:
 	opened[area] = true
 	var door: Buyable = _doors[area]
+	# Take the door out of the tree now: the rebake reads the scene right away, and a
+	# door that is only queued for deletion would still block the new path.
+	door.get_parent().remove_child(door)
 	door.queue_free()
 	_set_area_active(area)
 	rebake()

@@ -223,8 +223,16 @@ func _build_settings() -> void:
 	_toggle(box, "Invert Y", "invert_y")
 	_toggle(box, "Controller aim assist", "aim_assist")
 	_toggle(box, "Screen shake", "screen_shake")
-	_toggle(box, "Chunky pixel look", "pixel_look")
+	_choice(box, "Render scale", "render_scale", [1.0, 0.85, 0.75, 0.5], ["100% (sharpest)", "85%", "75%", "50% (fastest)"])
+	_choice(box, "Anti-aliasing", "antialiasing", ["msaa4", "msaa8", "msaa2", "fxaa", "off"], ["MSAA 4x", "MSAA 8x", "MSAA 2x", "FXAA", "Off"])
+	_toggle(box, "VSync", "vsync")
+	_toggle(box, "Retro 320x240 pixels", "retro_pixels")
 	_toggle(box, "Fullscreen", "fullscreen")
+	var diffs := Tuning.DIFFICULTY.keys()
+	var diff_names: Array = []
+	for d in diffs:
+		diff_names.append(Tuning.DIFFICULTY[d]["name"])
+	_choice(box, "Difficulty", "difficulty", diffs, diff_names)
 	_toggle(box, "Dr. Heron cutscenes", "cutscenes")
 	_toggle(box, "Tips", "tips")
 	_toggle(box, "Voice lines", "voice")
@@ -239,7 +247,8 @@ func _build_settings() -> void:
 		Settings.reset()
 		Settings.apply(get_tree())
 		for c in _settings.get_children():
-			c.queue_free()
+			if not c is ColorRect:
+				c.queue_free()
 		_build_settings()
 		_settings_first.call_deferred("grab_focus"))
 	reset.custom_minimum_size = Vector2(80, 14)
@@ -302,6 +311,7 @@ func _choice(parent: Control, text: String, key: String, values: Array, names: A
 	row.add_child(o)
 	o.item_selected.connect(func(i: int) -> void:
 		Settings.set_value(key, values[i])
+		Settings.apply(get_tree())
 		Sfx.set_music("title" if not main.is_playing() else "game")
 		Sfx.play("menu", 0.0))
 	return o
@@ -315,12 +325,24 @@ static func _fmt(key: String, v: float) -> String:
 	return "%d%%" % int(v * 100.0)
 
 
+## A full-screen backdrop with a 320x240 column centered in it. Screens lay their
+## contents out in that column, so they stay centered on 4:3, 16:9 or ultrawide.
 func _screen(color: Color) -> Control:
-	var rect := ColorRect.new()
-	rect.color = color
-	rect.set_anchors_preset(Control.PRESET_FULL_RECT)
-	add_child(rect)
-	return rect
+	var col := Control.new()
+	col.anchor_left = 0.5
+	col.anchor_right = 0.5
+	col.anchor_bottom = 1.0
+	col.offset_left = -160.0
+	col.offset_right = 160.0
+	add_child(col)
+	var bg := ColorRect.new()
+	bg.color = color
+	bg.show_behind_parent = true
+	bg.position = Vector2(-1200, -200)
+	bg.size = Vector2(2720, 800)
+	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	col.add_child(bg)
+	return col
 
 
 func _label(parent: Control, text: String, font_size: int, pos: Vector2) -> Label:

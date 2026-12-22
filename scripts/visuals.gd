@@ -101,7 +101,7 @@ static func material(slot: String, fallback: Color, tile_m := 2.0) -> StandardMa
 		m.uv1_triplanar = true
 		m.uv1_world_triplanar = true
 		m.uv1_scale = Vector3.ONE / tile_m
-		if Settings.value("pixel_look"):
+		if Settings.value("retro_pixels"):
 			m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST_WITH_MIPMAPS
 	_materials[key] = m
 	return m

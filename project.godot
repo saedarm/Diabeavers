@@ -20,9 +20,10 @@ Sfx="*res://scripts/sfx.gd"
 
 window/size/viewport_width=320
 window/size/viewport_height=240
-window/size/window_width_override=1280
-window/size/window_height_override=960
-window/stretch/mode="viewport"
+window/size/window_width_override=1600
+window/size/window_height_override=900
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
 
 [gui]
 
@@ -154,4 +155,4 @@ aim={
 [rendering]
 
 textures/canvas_textures/default_texture_filter=0
-anti_aliasing/quality/msaa_3d=0
+anti_aliasing/quality/msaa_3d=2

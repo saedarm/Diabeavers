@@ -86,7 +86,7 @@ static func enemy_count(r: int) -> int:
 
 
 static func enemy_speed(r: int) -> float:
-	return minf(2.2 + 0.25 * (r - 1), 5.0)
+	return minf(2.4 + 0.3 * (r - 1), 5.5)
 
 
 static func is_moose_round(r: int) -> bool:
@@ -116,7 +116,7 @@ static func pick_kind(r: int, roll: float) -> String:
 
 ## Walk speed multiplier for one zombie: walkers early, sprinters later.
 static func speed_tier(r: int, roll: float) -> float:
-	var sprint_chance := clampf((r - 4) * 0.1, 0.0, 0.6)
+	var sprint_chance := clampf((r - 3) * 0.12, 0.0, 0.7)
 	var run_chance := clampf((r - 1) * 0.15, 0.0, 0.9)
 	if roll < sprint_chance:
 		return 1.35

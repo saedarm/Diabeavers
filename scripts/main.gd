@@ -151,7 +151,9 @@ func _spawn(delta: float) -> void:
 	_spawn_timer -= delta
 	if _spawn_timer > 0.0:
 		return
-	_spawn_timer = maxf(0.35, 2.0 - run.round_num * 0.08)
+	var diff: Dictionary = Tuning.DIFFICULTY[Settings.value("difficulty")]
+	_spawn_timer = maxf(Tuning.SPAWN_INTERVAL_MIN,
+		Tuning.SPAWN_INTERVAL_START - run.round_num * Tuning.SPAWN_INTERVAL_PER_ROUND) * diff["spawn"]
 	var bars := map.active_barricades()
 	if bars.is_empty():
 		return

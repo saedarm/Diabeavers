@@ -117,6 +117,9 @@ var _callout: Label
 var _callout_time := 0.0
 var _subtitle: Label
 var _graph: SugarGraph
+var _mid: Control
+var _right: Control
+var _mid_top: Control
 
 
 func _ready() -> void:
@@ -134,6 +137,11 @@ func _ready() -> void:
 	_game.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_game.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_game)
+	# The UI is laid out in a 320x240 space. On wider screens the left stack stays
+	# left, the ammo stack hugs the right edge and the middle stuff stays centered.
+	_mid = _column(_game, 0.5, -160.0)
+	_right = _column(_game, 1.0, -320.0)
+	_mid_top = _column(self, 0.5, -160.0)
 
 	# Top left: sugar, hits, perks.
 	_sugar_label = _label(_game, Vector2(4, 2), FONT)
@@ -173,51 +181,52 @@ func _ready() -> void:
 	_popup.add_theme_color_override("font_color", Color(1.0, 0.9, 0.3))
 
 	# Bottom right: weapon, ammo, supplies.
-	_weapon_label = _label(_game, Vector2(170, 200), FONT)
+	_weapon_label = _label(_right, Vector2(170, 200), FONT)
 	_weapon_label.size = Vector2(146, 30)
 	_weapon_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	_kit_label = _label(_game, Vector2(150, 4), 8)
+	_kit_label = _label(_right, Vector2(150, 4), 8)
 	_kit_label.size = Vector2(166, 20)
 	_kit_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 
 	# Center.
-	_crosshair = _label(_game, Vector2(155, 110), 12)
+	_crosshair = _label(_mid, Vector2(155, 110), 12)
 	_crosshair.text = "+"
-	_prompt = _label(_game, Vector2(40, 150), 9)
+	_prompt = _label(_mid, Vector2(40, 150), 9)
 	_prompt.size = Vector2(240, 24)
 	_prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_prompt.autowrap_mode = TextServer.AUTOWRAP_WORD
 	var fill := StyleBoxFlat.new()
 	fill.bg_color = Color(1.0, 0.85, 0.2)
 	_progress = _bar(Vector2(110, 176), fill, 1.0)
+	_progress.reparent(_mid, false)
 
-	_tip = _label(self, Vector2(20, 56), 8)
+	_tip = _label(_mid_top, Vector2(20, 56), 8)
 	_tip.size = Vector2(280, 30)
 	_tip.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_tip.autowrap_mode = TextServer.AUTOWRAP_WORD
 	_tip.add_theme_color_override("font_color", Color(0.6, 0.9, 1.0))
 
-	_callout = _label(_game, Vector2(0, 70), 12)
+	_callout = _label(_mid, Vector2(0, 70), 12)
 	_callout.size = Vector2(320, 16)
 	_callout.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_callout.add_theme_color_override("font_color", Color(1.0, 0.6, 0.9))
 
-	_trophy = _label(self, Vector2(0, 22), 9)
+	_trophy = _label(_mid_top, Vector2(0, 22), 9)
 	_trophy.size = Vector2(320, 14)
 	_trophy.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_trophy.add_theme_color_override("font_color", Color(1.0, 0.85, 0.2))
 
-	_banner = _label(self, Vector2(0, 40), 22)
+	_banner = _label(_mid_top, Vector2(0, 40), 22)
 	_banner.size = Vector2(320, 60)
 	_banner.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_banner.add_theme_color_override("font_color", Color(0.85, 0.05, 0.05))
 
-	_message = _label(self, Vector2(10, 92), 11)
+	_message = _label(_mid_top, Vector2(10, 92), 11)
 	_message.size = Vector2(300, 60)
 	_message.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_message.autowrap_mode = TextServer.AUTOWRAP_WORD
 
-	_subtitle = _label(self, Vector2(10, 190), 11)
+	_subtitle = _label(_mid_top, Vector2(10, 190), 11)
 	_subtitle.size = Vector2(300, 46)
 	_subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_subtitle.autowrap_mode = TextServer.AUTOWRAP_WORD
@@ -227,7 +236,7 @@ func _ready() -> void:
 	_graph.position = Vector2(170, 20)
 	_graph.size = Vector2(140, 90)
 	_graph.visible = false
-	add_child(_graph)
+	_mid_top.add_child(_graph)
 
 
 func _process(delta: float) -> void:
@@ -327,6 +336,18 @@ func _tick_timers(delta: float) -> void:
 func flash(text: String, seconds: float) -> void:
 	_message.text = text
 	_message_time = seconds
+
+
+func _column(parent: Control, anchor_x: float, offset_x: float) -> Control:
+	var c := Control.new()
+	c.anchor_left = anchor_x
+	c.anchor_right = anchor_x
+	c.anchor_bottom = 1.0
+	c.offset_left = offset_x
+	c.offset_right = offset_x + 320.0
+	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(c)
+	return c
 
 
 func trophy(trophy_name: String) -> void:

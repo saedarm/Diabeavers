@@ -13,13 +13,17 @@ const DEFAULTS := {
 	"aim_assist": true,
 	"fov": 70.0,
 	"screen_shake": true,
-	"pixel_look": true,
+	"retro_pixels": false,  # old 320x240 look; off = native resolution
+	"render_scale": 1.0,
+	"antialiasing": "msaa4",  # off, fxaa, msaa2, msaa4, msaa8
+	"vsync": true,
 	"fullscreen": false,
 	"cutscenes": true,
 	"tips": true,
 	"voice": true,
 	"voice_volume": 0.8,
 	"mode": "normal",
+	"difficulty": "normal",
 }
 
 static var _cache := {}
@@ -68,7 +72,28 @@ static func apply(tree: SceneTree) -> void:
 			AudioServer.set_bus_volume_db(idx, linear_to_db(maxf(vol, 0.0001)))
 			AudioServer.set_bus_mute(idx, vol <= 0.001)
 	var window := tree.root
-	window.content_scale_mode = Window.CONTENT_SCALE_MODE_VIEWPORT if value("pixel_look") else Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
+	var retro: bool = value("retro_pixels")
+	# canvas_items: the 3D world renders at the window's full resolution and only the
+	# UI is scaled up. viewport: everything renders at 320x240 (the retro look).
+	window.content_scale_mode = Window.CONTENT_SCALE_MODE_VIEWPORT if retro else Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
+	window.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_EXPAND
+	var scale := clampf(float(value("render_scale")), 0.5, 1.0)
+	window.scaling_3d_scale = 1.0 if retro else scale
+	window.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR if scale < 0.99 and not retro else Viewport.SCALING_3D_MODE_BILINEAR
+	var aa: String = value("antialiasing")
+	window.msaa_3d = Viewport.MSAA_DISABLED
+	window.screen_space_aa = Viewport.SCREEN_SPACE_AA_DISABLED
+	if not retro:
+		match aa:
+			"fxaa":
+				window.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA
+			"msaa2":
+				window.msaa_3d = Viewport.MSAA_2X
+			"msaa4":
+				window.msaa_3d = Viewport.MSAA_4X
+			"msaa8":
+				window.msaa_3d = Viewport.MSAA_8X
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if value("vsync") else DisplayServer.VSYNC_DISABLED)
 	var mode := DisplayServer.WINDOW_MODE_FULLSCREEN if value("fullscreen") else DisplayServer.WINDOW_MODE_WINDOWED
 	if DisplayServer.window_get_mode() != mode:
 		DisplayServer.window_set_mode(mode)
