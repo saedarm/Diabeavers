@@ -4,101 +4,88 @@ Every Zombies map has its secret rock song. This is Diabeavers'. Make it in Suno
 
 ## "Diabeavers (Type 2 Till I Die)" (main version)
 
-**Concept:** an arena-rock power ballad sung by Gary himself, played completely straight. He wakes up, gets his type 2 diagnosis, and learns the one thing he's built to do (chew wood) is now the problem. Then the otters come back undead.
+**Concept:** a Brooklyn drill track rapped by Gary himself, deadly serious. He wakes up, gets his type 2 diagnosis, and learns the one thing he's built to do (chew wood) is now the problem. Then the otters come back undead and he runs the pond anyway.
 
-**Turn:** the bridge is Dr. Heron reading his numbers out loud, flat and spoken over the quiet part. Then Gary comes back in a key higher and louder than ever.
+**Turn:** the beat drops out for a Dr. Heron skit reading Gary's numbers, flat. Gary cuts him off and the beat slams back in.
 
-**Hook:** "Diabeavers! Type 2 and undead!"
+**Hook:** "Diabeavers, type 2, check the levels."
 
 **Suno style prompt** (paste into Style of Music):
 
 ```
-1988 hair-metal power ballad, arena rock, piano intro, clean chorus-pedal guitar arpeggios, huge gated-reverb drums, soaring wailing male rock tenor, stacked harmony backing vocals, spoken deadpan male baritone bridge, key change into the last chorus, screaming guitar solo, lighter-in-the-air anthem, glossy 1980s stadium mix, 4/4, 76 BPM
+Brooklyn drill, sliding 808 bass glides, skittering drill hi-hat triplets, dark minor-key piano loop, eerie choir pad, hard snare on the 3, deep gravelly raspy male rap vocal, chanted call-and-response hook, ad-libs, spoken skit over a beat drop, 144 BPM half-time feel
 ```
 
 **Lyrics** (paste into Lyrics, custom mode):
 
 ```
-[Intro - solo piano, spoken low]
+[Intro - spoken over the piano loop]
 Round one.
 The river came back wrong.
+(Check the levels, check the levels)
+
+[Hook]
+Diabeavers, type 2, check the levels (check)
+Insulin in the backpack, pen on me, no pressure (click)
+Chew a log, spike my sugar, pull up to the dam (dam)
+Pancreas on vacation, I don't give a dam (dam)
+Diabeavers, Diabeavers, A1C high (high)
+Prick the finger, slap the otter, type 2 till I die
 
 [Verse 1]
-Woke up, got my diagnosis
-Type 2, in a paper gown that wouldn't fit my tail
-Dr. Heron read my A1C like a weather warning
-Said, "Gary, all that birch is why your pancreas is pale"
+Woke up, got my diagnosis, type 2, I'm shook
+Heron with the clipboard gave me that look
+Said my A1C's nine-two, I said "Doc, that's a lot"
+He said "Gary, lay off the birch," I said "That's all I got"
+Paper gown don't fit the tail, cold in the clinic
+Count carbs in the tree rings, every bite, I'm in it
+Glucose tabs in the tail pouch, juice box on deck
+Metformin in the morning, prick it, then I check
+
+[Hook]
+Diabeavers, type 2, check the levels (check)
+Insulin in the backpack, pen on me, no pressure (click)
+Chew a log, spike my sugar, pull up to the dam (dam)
+Pancreas on vacation, I don't give a dam (dam)
+Diabeavers, Diabeavers, A1C high (high)
+Prick the finger, slap the otter, type 2 till I die
 
 [Verse 2]
-Now I count my carbs in tree rings
-Prick my finger every time I chew a log
-The pharmacist knows me by my buck teeth and my insulin
-And the otters came back dead out of the fog
+Otters came back undead, slidin' to the pond
+Spiked dam on the south side, electric on the front
+Moose up in the Mill, I don't run, I just pivot
+Tail slam on the block, every otter get evicted
+Diet Perk-a-Cola, zero sugar, all smoke
+Pump-a-Punched the Lancet, Finger Prick of Doom, no joke
+Mama on the phone like "Gary, did you check your levels?"
+"Ma, I'm on round thirty, I'm out here with the devils"
 
-[Pre-Chorus]
-Glucose tabs in my tail pouch
-Blood sugar's climbing, so am I
-
-[Chorus]
-Diabeavers! Type 2 and undead!
-Insulin in my backpack and a juice box by my bed
-Diabeavers! Check my sugar, hold the dam!
-My pancreas quit on me, but my teeth don't give a dam
-Every log I chew to save my life
-Is the one that spikes my sugar tonight
-Diabeavers! Diabeavers!
-Type 2 till I die, I'm a Diabeaver
-
-[Verse 3]
-They put me on Metformin and a Diet Perk-a-Cola
-I tried to give up birch, but willow tastes like sin
-My mother keeps on calling, "Gary, did you check your levels?"
-"Ma, I'm on round thirty, can I call you when I win?"
-
-[Pre-Chorus]
-Glucose tabs in my tail pouch
-Blood sugar's climbing, so am I
-
-[Chorus]
-Diabeavers! Type 2 and undead!
-Insulin in my backpack and a juice box by my bed
-Diabeavers! Check my sugar, hold the dam!
-My pancreas quit on me, but my teeth don't give a dam
-Every log I chew to save my life
-Is the one that spikes my sugar tonight
-Diabeavers! Diabeavers!
-Type 2 till I die, I'm a Diabeaver
-
-[Bridge - piano only, spoken, flat male voice, fluorescent hum]
+[Skit - beat drops out, fluorescent hum, flat male voice]
 Gary.
 Sit down, Gary.
 Your fasting glucose was one-eighty.
 Your A1C is nine point two.
-You were in range thirty-one percent of the time.
-That's an F, Gary.
-I'm going to have to call your mother.
+That's an F, Gary. I'm going to have to call your mother.
+(Gary:) Call her, Doc. Tell her I'm on round fifty.
 
-[Guitar Solo]
-
-[Breakdown]
+[Verse 3 - beat slams back in]
 Fasting glucose one-eighty, zombies at the door
-A1C of nine point two and they keep on sending more
-Prick it, pen it, chew it in
-Diabeavers never quit
+Rebuild the dam, plus ten, and they keep sendin' more
+Log toss down the hallway, ten otters in a line
+Beaver Rage, sixty percent bigger, type 2 till I die
 
-[Final Chorus - key change up, gang vocals]
-Diabeavers! Type 2 and undead!
-Insulin in my backpack and a juice box by my bed
-Diabeavers! Check my sugar, hold the dam!
-My pancreas quit on me, but my teeth don't give a dam
-Every log I chew to save my life
-Is the one that spikes my sugar tonight
-Diabeavers! Diabeavers!
-Type 2 till I die, I'm a Diabeaver
+[Hook]
+Diabeavers, type 2, check the levels (check)
+Insulin in the backpack, pen on me, no pressure (click)
+Chew a log, spike my sugar, pull up to the dam (dam)
+Pancreas on vacation, I don't give a dam (dam)
+Diabeavers, Diabeavers, A1C high (high)
+Prick the finger, slap the otter, type 2 till I die
 
-[Outro - solo piano, spoken low]
-Round... one hundred.
-...Did you check your sugar, Gary?
+[Outro - spoken, piano only]
+Diabeavers.
+Did you check your sugar, Gary?
+...Yeah. It's high.
 ```
 
 ## "Diabeavers Polka" (alternate version)
@@ -111,7 +98,7 @@ The game's built-in synth title music is a sad oom-pah tune in A minor. This ver
 Cleveland-style polka, sad minor-key oom-pah, button accordion lead, tuba bass on the downbeat, banjo and clarinet, off-beat snare, mournful male baritone with a sob in his voice, beer-hall gang vocals on the chorus, 1962 dance-hall room mic, 2/4, 120 BPM
 ```
 
-Use the same lyrics, minus the spoken bridge and guitar solo.
+Use the same lyrics, minus the skit; it works as a sad sing-along.
 
 ## Putting it in the game
 
