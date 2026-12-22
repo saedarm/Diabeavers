@@ -2,92 +2,103 @@
 
 Every Zombies map has its secret rock song. This is Diabeavers'. Make it in Suno, drop the file in the game, and it plays on the title screen and the game-over screen.
 
-## "Dam It All" (main version)
+## "Diabeavers (Type 2 Till I Die)" (main version)
 
-**Concept:** Gary sings his own Zombies easter-egg song. He's holding the dam against undead otters with a juice box in one paw, and every log he chews to save his life spikes his blood sugar.
+**Concept:** an arena-rock power ballad sung by Gary himself, played completely straight. He wakes up, gets his type 2 diagnosis, and learns the one thing he's built to do (chew wood) is now the problem. Then the otters come back undead.
 
-**Turn:** the bridge is Dr. Heron reading his numbers out loud, flat and spoken over the breakdown. Then Gary comes back in louder than before.
+**Turn:** the bridge is Dr. Heron reading his numbers out loud, flat and spoken over the quiet part. Then Gary comes back in a key higher and louder than ever.
 
-**Hook:** "Every log I chew to save my life / is the one that's killing me tonight."
+**Hook:** "Diabeavers! Type 2 and undead!"
 
 **Suno style prompt** (paste into Style of Music):
 
 ```
-2009 alt-metal power ballad, video game easter egg song, drop-D chugging guitars, industrial synth stabs, music box intro, pounding double-kick drums, gothic choir pads, soaring powerhouse female rock vocal, spoken male baritone bridge, huge gang-shouted final chorus, glossy 2000s rock mix, 4/4, 140 BPM
+1988 hair-metal power ballad, arena rock, piano intro, clean chorus-pedal guitar arpeggios, huge gated-reverb drums, soaring wailing male rock tenor, stacked harmony backing vocals, spoken deadpan male baritone bridge, key change into the last chorus, screaming guitar solo, lighter-in-the-air anthem, glossy 1980s stadium mix, 4/4, 76 BPM
 ```
 
 **Lyrics** (paste into Lyrics, custom mode):
 
 ```
-[Intro - music box, spoken low]
+[Intro - solo piano, spoken low]
 Round one.
 The river came back wrong.
 
 [Verse 1]
-I was building something stupid and beautiful
-Out of birch and spit and Sunday afternoons
-Then a heron tapped a clipboard with his beak
-Said "Sit down, Gary," and I knew it'd be soon
-
-[Pre-Chorus]
-Now the otters don't stay down when they should
-And everything I love is made of wood
-
-[Chorus]
-Diabeavers! Hold the dam!
-One more round and one more jab
-Every log I chew to save my life
-Is the one that's killing me tonight
-Diabeavers! Till the end!
-Juice box in my shaking hand
-When the moose comes through the wall
-Dam it, dam it, dam it all
+Woke up, got my diagnosis
+Type 2, in a paper gown that wouldn't fit my tail
+Dr. Heron read my A1C like a weather warning
+Said, "Gary, all that birch is why your pancreas is pale"
 
 [Verse 2]
-There's a lunchbox in the pond that hums a lullaby
-And a soda machine that glows when the power's on
-I've got four diet colas and a Finger Prick of Doom
-And a pancreas that called in sick since dawn
+Now I count my carbs in tree rings
+Prick my finger every time I chew a log
+The pharmacist knows me by my buck teeth and my insulin
+And the otters came back dead out of the fog
 
 [Pre-Chorus]
-Now the otters don't stay down when they should
-And everything I love is made of wood
+Glucose tabs in my tail pouch
+Blood sugar's climbing, so am I
 
 [Chorus]
-Diabeavers! Hold the dam!
-One more round and one more jab
+Diabeavers! Type 2 and undead!
+Insulin in my backpack and a juice box by my bed
+Diabeavers! Check my sugar, hold the dam!
+My pancreas quit on me, but my teeth don't give a dam
 Every log I chew to save my life
-Is the one that's killing me tonight
-Diabeavers! Till the end!
-Juice box in my shaking hand
-When the moose comes through the wall
-Dam it, dam it, dam it all
+Is the one that spikes my sugar tonight
+Diabeavers! Diabeavers!
+Type 2 till I die, I'm a Diabeaver
 
-[Bridge - spoken, flat male voice, fluorescent hum]
+[Verse 3]
+They put me on Metformin and a Diet Perk-a-Cola
+I tried to give up birch, but willow tastes like sin
+My mother keeps on calling, "Gary, did you check your levels?"
+"Ma, I'm on round thirty, can I call you when I win?"
+
+[Pre-Chorus]
+Glucose tabs in my tail pouch
+Blood sugar's climbing, so am I
+
+[Chorus]
+Diabeavers! Type 2 and undead!
+Insulin in my backpack and a juice box by my bed
+Diabeavers! Check my sugar, hold the dam!
+My pancreas quit on me, but my teeth don't give a dam
+Every log I chew to save my life
+Is the one that spikes my sugar tonight
+Diabeavers! Diabeavers!
+Type 2 till I die, I'm a Diabeaver
+
+[Bridge - piano only, spoken, flat male voice, fluorescent hum]
 Gary.
 Sit down, Gary.
+Your fasting glucose was one-eighty.
+Your A1C is nine point two.
 You were in range thirty-one percent of the time.
 That's an F, Gary.
 I'm going to have to call your mother.
 
+[Guitar Solo]
+
 [Breakdown]
-Round six, round seven, here come the runners
-Two-fifty on the meter and I'm seeing double
-Round eight, round nine, Fisherman Dale
-Chew it in, chew it in, never gonna bail
+Fasting glucose one-eighty, zombies at the door
+A1C of nine point two and they keep on sending more
+Prick it, pen it, chew it in
+Diabeavers never quit
 
-[Final Chorus - gang vocals]
-Diabeavers! Hold the dam!
-One more round and one more jab
+[Final Chorus - key change up, gang vocals]
+Diabeavers! Type 2 and undead!
+Insulin in my backpack and a juice box by my bed
+Diabeavers! Check my sugar, hold the dam!
+My pancreas quit on me, but my teeth don't give a dam
 Every log I chew to save my life
-Is the one that's killing me tonight
-Diabeavers! Till the end!
-Juice box in my shaking hand
-When the moose comes through the wall
-Dam it, dam it, dam it all
+Is the one that spikes my sugar tonight
+Diabeavers! Diabeavers!
+Type 2 till I die, I'm a Diabeaver
 
-[Outro - music box returns, spoken low]
+[Outro - solo piano, spoken low]
 Round... one hundred.
+...Did you check your sugar, Gary?
 ```
 
 ## "Diabeavers Polka" (alternate version)
@@ -100,7 +111,7 @@ The game's built-in synth title music is a sad oom-pah tune in A minor. This ver
 Cleveland-style polka, sad minor-key oom-pah, button accordion lead, tuba bass on the downbeat, banjo and clarinet, off-beat snare, mournful male baritone with a sob in his voice, beer-hall gang vocals on the chorus, 1962 dance-hall room mic, 2/4, 120 BPM
 ```
 
-Use the same lyrics, minus the spoken bridge, or ask Claude for polka-specific verses.
+Use the same lyrics, minus the spoken bridge and guitar solo.
 
 ## Putting it in the game
 
