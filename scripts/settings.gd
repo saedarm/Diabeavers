@@ -17,6 +17,9 @@ const DEFAULTS := {
 	"fullscreen": false,
 	"cutscenes": true,
 	"tips": true,
+	"voice": true,
+	"voice_volume": 0.8,
+	"mode": "normal",
 }
 
 static var _cache := {}

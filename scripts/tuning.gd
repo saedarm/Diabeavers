@@ -24,6 +24,7 @@ const ENEMIES := {
 	"dale": {"hp": 3.0, "speed": 0.7, "dmg": 2, "points": 150},
 	"moose": {"hp": 2.5, "speed": 1.4, "dmg": 1, "points": 100},
 	"crew": {"hp": 25.0, "speed": 0.6, "dmg": 3, "points": 1500},
+	"golem": {"hp": 60.0, "speed": 0.8, "dmg": 3, "points": 5000},
 }
 
 # ---------------------------------------------------------------- points
@@ -185,3 +186,21 @@ const RAGE_SPEED := 1.25
 # Trees (snacks and logs)
 const CHEW_TIME_BIRCH := 3.0
 const CHEW_TIME_WILLOW := 5.0
+
+# Challenge modes (title screen). Best round is saved per mode.
+const MODES := {
+	"normal": {"name": "Normal", "desc": "The way Dr. Heron intended."},
+	"no_insulin": {"name": "Denied Coverage", "desc": "Your insurance denied all insulin. No pens."},
+	"tail_only": {"name": "Tail Only", "desc": "No guns. Tail slaps do double damage."},
+	"sugar_rush": {"name": "Sugar Rush", "desc": "Sugar moves twice as fast. Powers cost half. Rage fills twice as fast."},
+	"one_hit": {"name": "Glass Pancreas", "desc": "One hit and you're down. No Quick Glucagon."},
+}
+const TAIL_ONLY_MELEE_MULT := 2.0
+
+# Easter egg: Cure the River
+const QUEST_STRIPS := [Vector3(8, 0.6, -30), Vector3(-28, 0.6, 1), Vector3(31, 0.6, -31)]
+const QUEST_VALVE_TIME := 12.0
+const QUEST_REWARD_POINTS := 5000
+
+# Voice lines (text-to-speech unless assets/voice/<key>.ogg exists)
+const VOICE_COOLDOWN := 4.0

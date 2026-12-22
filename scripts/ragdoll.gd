@@ -5,6 +5,18 @@ class_name Ragdoll
 
 
 static func collapse(model: Node3D, world: Node3D, push: Vector3, lifetime := 0.0) -> void:
+	# A rigged Blender model is one skinned mesh, so splitting it into parts won't work.
+	# Play its "die" action (or just tip it over) where it stands, then remove it.
+	if Visuals.has_skeleton(model):
+		var xf := model.global_transform
+		model.get_parent().remove_child(model)
+		world.add_child(model)
+		model.global_transform = xf
+		if not Visuals.anim(model, ["die"]):
+			var tw := model.create_tween()
+			tw.tween_property(model, "rotation:x", -PI / 2.0, 0.4).set_trans(Tween.TRANS_BOUNCE)
+		world.get_tree().create_timer(lifetime if lifetime > 0.0 else 30.0).timeout.connect(model.queue_free)
+		return
 	var anchor: RigidBody3D = null
 	var made: Array[Node] = []
 	for node in model.find_children("*", "MeshInstance3D", true, false):

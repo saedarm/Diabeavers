@@ -66,6 +66,25 @@ Prompts on screen switch between keys and Xbox buttons based on what you touched
   - Every tail slap one-shots, and he moves faster.
   - It burns 3 sugar a second.
 
+## Challenge modes and trophies
+Pick a mode on the title screen. Your best round is saved per mode.
+
+| Mode | Rules |
+|---|---|
+| Normal | The way Dr. Heron intended |
+| Denied Coverage | No insulin pens at all |
+| Tail Only | No guns; tail slaps do double damage |
+| Sugar Rush | Sugar moves twice as fast; powers cost half; rage fills twice as fast |
+| Glass Pancreas | One hit and you're down; no Quick Glucagon |
+
+There are 14 trophies, from reaching round 10 to curing the river. The title screen shows which ones you have.
+
+## The easter egg
+There's a secret quest. The pause menu's NOTES line gives cryptic hints. Finish it and Gary's pancreas comes back from vacation, plus some very nice rewards.
+
+## Voice
+Dr. Heron and Gary talk, using Windows text-to-speech by default. Record your own lines to replace any of them (`BLENDER_GUIDE.md` section 9.4). Voice can be turned off or down in Settings.
+
 ## The zombies
 - **Zombeavers:** the basic zombie. Gary's old neighbors.
 - **Zombie otters:** faster and weaker, from round 2.
@@ -145,10 +164,13 @@ From the title screen or the pause menu:
 - **Audio:** Master, Music and Sound effects volume; music choice (your theme song, synth, or off).
 - **Controls:** mouse and stick sensitivity, field of view, invert Y, controller aim assist.
 - **Display:** screen shake, chunky pixel look (320x240) or sharp 3D, fullscreen.
-- **Game:** Dr. Heron cutscenes on/off, tips on/off.
+- **Game:** Dr. Heron cutscenes on/off, tips on/off, voice lines on/off and voice volume.
 - **DEFAULTS** resets everything.
 
-Settings, best round and lifetime stats are saved in `user://diabeavers.cfg`.
+Settings, best rounds, trophies and lifetime stats are saved in `user://diabeavers.cfg`.
+
+## Releasing
+`STORE_PAGE.md` has the itch.io page text, a screenshot list, a shot-by-shot trailer plan and a release checklist.
 
 ## Files
 - All numbers are in `scripts/tuning.gd`. All jokes are in `scripts/puns.gd`.

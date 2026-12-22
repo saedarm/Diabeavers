@@ -16,6 +16,7 @@ func _init() -> void:
 	_test_round_rules()
 	_test_settings_and_data()
 	_test_dams()
+	_test_modes_trophies_quest()
 	if _failures == 0:
 		print("ALL TESTS PASSED")
 		quit(0)
@@ -181,3 +182,17 @@ func _test_dams() -> void:
 	b.free()
 	_check(Tuning.DAM_WALL_LOGS <= Tuning.MAX_LOGS, "you can carry enough logs for a wall")
 	_check(Tuning.SAFE_ROOM_LOGS <= Tuning.MAX_LOGS, "you can carry enough logs for the safe room")
+
+
+func _test_modes_trophies_quest() -> void:
+	_check(Tuning.MODES.has("normal") and Tuning.MODES.size() >= 5, "challenge modes exist")
+	_check(Tuning.MODES.has(Settings.DEFAULTS["mode"]), "default mode is a real mode")
+	var r := Run.new()
+	r.mode = "one_hit"
+	_check(r.perk_blocker("quick_glucagon") != "", "Glass Pancreas blocks Quick Glucagon")
+	_check(Achievements.LIST.size() >= 10, "there are trophies to earn")
+	for id in ["round_10", "cure", "no_insulin_10", "tail_only_10", "one_hit_5"]:
+		_check(Achievements.LIST.has(id), "trophy %s exists" % id)
+	_check(Puns.QUEST_NOTES.size() == 5, "a quest note for every step")
+	_check(Tuning.QUEST_STRIPS.size() == 3, "three test strips")
+	_check(Tuning.ENEMIES.has("golem") and Enemy.HEAD_Y.has("golem"), "the Glucose Golem is defined")

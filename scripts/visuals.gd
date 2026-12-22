@@ -151,3 +151,33 @@ static func prop(asset_name: String) -> Node3D:
 	if ResourceLoader.exists("res://assets/models/%s.glb" % asset_name):
 		return make(asset_name, func() -> Node3D: return Node3D.new())
 	return null
+
+
+# ---------------------------------------------------------------- animation
+
+## Plays the first animation in `names` that the model has (Blender actions come in
+## with their names, e.g. "walk_loop"). Does nothing for placeholders, so the code's
+## procedural wobble carries on. Doesn't restart an animation that's already playing.
+static func anim(model: Node, names: Array, blend := 0.15) -> bool:
+	if model == null:
+		return false
+	var player: AnimationPlayer = model.get_meta("anim_player") if model.has_meta("anim_player") else null
+	if player == null:
+		if model.has_meta("no_anim"):
+			return false
+		var found := model.find_children("*", "AnimationPlayer", true, false)
+		if found.is_empty():
+			model.set_meta("no_anim", true)
+			return false
+		player = found[0]
+		model.set_meta("anim_player", player)
+	for n in names:
+		if player.has_animation(n):
+			if player.current_animation != n:
+				player.play(n, blend)
+			return true
+	return false
+
+
+static func has_skeleton(model: Node) -> bool:
+	return model != null and not model.find_children("*", "Skeleton3D", true, false).is_empty()

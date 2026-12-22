@@ -7,7 +7,7 @@ extends CharacterBody3D
 
 enum State { RISING, OUTSIDE, BREAKING, ENTER, CHASE }
 
-const HEAD_Y := {"zombeaver": 1.05, "otter": 0.42, "raccoon": 0.42, "dale": 1.75, "moose": 2.0, "crew": 99.0}
+const HEAD_Y := {"zombeaver": 1.05, "otter": 0.42, "raccoon": 0.42, "dale": 1.75, "moose": 2.0, "crew": 99.0, "golem": 2.6}
 const EYE_GLOW := Color(1.0, 0.85, 0.15)
 
 var kind := "zombeaver"
@@ -27,6 +27,7 @@ var _groan_timer := 0.0
 var _rise_left := 0.0
 var _t := 0.0
 var _dead := false
+var _anim_once := 0.0
 
 
 func _ready() -> void:
@@ -34,7 +35,7 @@ func _ready() -> void:
 	collision_layer = 4
 	collision_mask = 1
 	var stats: Dictionary = Tuning.ENEMIES[kind]
-	var big := kind == "moose" or kind == "crew"
+	var big := kind == "moose" or kind == "crew" or kind == "golem"
 	var shape := CollisionShape3D.new()
 	var cap := CapsuleShape3D.new()
 	cap.radius = 0.9 if big else 0.4
@@ -54,6 +55,8 @@ func _ready() -> void:
 	speed = Run.enemy_speed(r) * stats["speed"]
 	if not big:
 		speed *= Run.speed_tier(r, randf())
+	if kind == "golem":
+		hp = Run.enemy_hp(maxi(r, 10)) * stats["hp"]
 	_groan_timer = randf_range(0.5, Tuning.GROAN_MAX)
 	if riser:
 		_state = State.RISING
@@ -68,7 +71,9 @@ func _physics_process(delta: float) -> void:
 		return
 	_t += delta
 	_attack_timer -= delta
+	_anim_once -= delta
 	_groan(delta)
+	_animate()
 	if not is_on_floor() and _state != State.RISING:
 		velocity.y -= 9.8 * delta
 	var gary: Gary = main.gary
@@ -185,6 +190,8 @@ func _try_attack(gary: Gary, reach: float) -> void:
 	if global_position.distance_to(gary.global_position) > reach:
 		return
 	_attack_timer = Tuning.ENEMY_HIT_COOLDOWN
+	if Visuals.anim(_model, ["attack"]):
+		_anim_once = 0.6
 	if kind == "raccoon":
 		var item := gary.supplies.steal_one()
 		if item != "":
@@ -192,6 +199,23 @@ func _try_attack(gary: Gary, reach: float) -> void:
 			main.hud.flash("A raccoon stole your %s." % Supplies.NAMES[item].to_lower(), 1.5)
 			return
 	gary.take_hit(maxi(Tuning.ENEMIES[kind]["dmg"], 1), global_position)
+
+
+## Plays Blender actions if the model has them; placeholders just keep the code wobble.
+func _animate() -> void:
+	if _anim_once > 0.0:
+		return
+	var moving := Vector2(velocity.x, velocity.z).length() > 0.2
+	if _state == State.RISING:
+		Visuals.anim(_model, ["rise", "idle_loop"])
+	elif _state == State.BREAKING or (moving == false and _state == State.CHASE):
+		Visuals.anim(_model, ["chew_loop", "idle_loop"])
+	elif crawler:
+		Visuals.anim(_model, ["crawl_loop", "walk_loop"])
+	elif speed > 3.6:
+		Visuals.anim(_model, ["run_loop", "walk_loop"])
+	else:
+		Visuals.anim(_model, ["walk_loop"])
 
 
 func _groan(delta: float) -> void:
@@ -204,8 +228,8 @@ func _groan(delta: float) -> void:
 			Sfx.play_at("moose", global_position, 0.8, -4.0)
 		"raccoon", "otter":
 			Sfx.play_at("groan_high", global_position, 1.2, -6.0)
-		"crew":
-			Sfx.play_at("groan", global_position, 0.5, 0.0)
+		"crew", "golem":
+			Sfx.play_at("groan", global_position, 0.4, 2.0)
 		_:
 			Sfx.play_at("groan", global_position, 1.0 if kind == "zombeaver" else 0.75, -4.0)
 
@@ -330,6 +354,19 @@ func _placeholder() -> Node3D:
 			for side in [-0.7, 0.7]:
 				_eye(root, Vector3(side, 1.1, -1.8), 0.18)  # headlights
 			_tag(root, "UNDEAD WILDLIFE REMOVAL", 3.0)
+		"golem":
+			# A lumpy pile of pink sugar crystals with a syrupy core.
+			var pink := Color(1.0, 0.55, 0.75, 0.85)
+			for i in 9:
+				var chunk := Visuals.part(Visuals.box(Vector3(0.9, 0.9, 0.9)), pink, Vector3(randf_range(-0.6, 0.6), 0.6 + i * 0.35, randf_range(-0.4, 0.4)))
+				chunk.rotation = Vector3(randf(), randf(), randf())
+				root.add_child(chunk)
+			var core := Visuals.part(Visuals.sphere(0.5), Color(0.9, 0.5, 0.1), Vector3(0, 2.0, 0))
+			core.material_override = Visuals.mat(Color(0.9, 0.5, 0.1), true)
+			root.add_child(core)
+			for side in [-0.3, 0.3]:
+				_eye(root, Vector3(side, 3.0, -0.5), 0.15)
+			_tag(root, "THE GLUCOSE GOLEM", 4.2)
 	return root
 
 

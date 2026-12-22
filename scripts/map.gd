@@ -147,6 +147,8 @@ func _ready() -> void:
 	# Sugar Mill
 	_buyable("melee", "big_tooth", Vector3(15.5, 0, 22))
 	_buyable("trap", "grinder", Vector3(17, 0, 28))
+	_buyable("quest", "valve", Vector3(32, 0, 28))
+	_buyable("quest", "microscope", Vector3(29, 0, -24))
 	trap = Trap.new()
 	trap.position = Vector3(26, 0, 21)
 	add_child(trap)
@@ -357,6 +359,8 @@ func _buyable(kind: String, id: String, pos: Vector3) -> void:
 		"melee":
 			b.cost = Tuning.BIG_TOOTH_COST
 			b.title = "Big Tooth - %d" % b.cost
+		"quest":
+			b.title = "Syrup Valve" if id == "valve" else "Microscope"
 		"safe_room":
 			b.cost = Tuning.SAFE_ROOM_COST
 			b.title = "Seal the Lodge - %d" % b.cost

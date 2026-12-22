@@ -59,6 +59,17 @@ func _placeholder() -> Node3D:
 			root.add_child(Visuals.part(Visuals.box(Vector3(0.1, 0.5, 0.1)), Color(0.9, 0.1, 0.1), Vector3(0, 1.3, -0.2), "Lever"))
 		"melee":
 			root.add_child(Visuals.part(Visuals.box(Vector3(0.5, 0.9, 0.05)), Color(0.95, 0.95, 0.95), Vector3(0, 1.5, 0)))
+		"quest":
+			if id == "valve":
+				root.add_child(Visuals.part(Visuals.cylinder(0.15, 0.15, 1.2), Color(0.5, 0.4, 0.35), Vector3(0, 0.6, 0)))
+				var wheel := Visuals.part(Visuals.cylinder(0.4, 0.4, 0.06), Color(0.8, 0.15, 0.1), Vector3(0, 1.25, 0))
+				root.add_child(wheel)
+				var drip := Visuals.part(Visuals.sphere(0.12), Color(0.9, 0.6, 0.2), Vector3(0.2, 0.05, 0))
+				drip.material_override = Visuals.mat(Color(0.9, 0.6, 0.2), true)
+				root.add_child(drip)
+			else:
+				root.add_child(Visuals.part(Visuals.box(Vector3(0.8, 0.9, 0.6)), Color(0.85, 0.85, 0.85), Vector3(0, 0.45, 0)))
+				root.add_child(Visuals.part(Visuals.cylinder(0.06, 0.08, 0.5), Color(0.2, 0.2, 0.2), Vector3(0, 1.15, 0)))
 		"safe_room":
 			root.add_child(Visuals.part(Visuals.box(Vector3(0.9, 1.4, 0.3)), Color(0.45, 0.3, 0.15), Vector3(0, 1.2, 0)))
 			root.add_child(Visuals.part(Visuals.box(Vector3(0.5, 0.15, 0.1)), Color(0.9, 0.9, 0.2), Vector3(0, 1.5, -0.2), "Lever"))

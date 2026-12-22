@@ -55,6 +55,14 @@ Enemies fall apart into ragdolls by splitting their model into its mesh parts, s
 - Beaver powers that burn sugar: Tail Slam (jump + slap), Log Toss (T/RS click), Beaver Rage (meter, H/Back).
 - Poly Haven: texture slots in assets/textures/<slot>/ (Poly Haven file names recognised, world triplanar, nearest filtering in pixel look), sky HDRI in assets/sky/, decoration props that appear only when their .glb exists.
 
+## Missing pieces added (2026-12-22, Sam's request)
+- Animation playback for Blender actions (Gary, zombies, Dr. Heron) with the code wobble as fallback; rigged models play `die` instead of ragdolling.
+- Gun model slots `w_<id>.glb` / `w_<id>_pap.glb` at the Gun marker, with a Muzzle empty.
+- Voice lines: Windows TTS (DisplayServer.tts_speak) for Dr. Heron and Gary's barks, replaced by recordings in assets/voice/ when present.
+- Easter egg "Cure the River": 3 test strips, microscope (needs power), hold the syrup valve, kill the Glucose Golem; reward all perks, PaP, 5000 points, pancreas 100%.
+- Challenge modes (Denied Coverage, Tail Only, Sugar Rush, Glass Pancreas) with best round per mode; 14 trophies with a title-screen list and in-game popups.
+- STORE_PAGE.md: itch.io text, screenshots, trailer plan, release checklist.
+
 ## Risks / things likely to break
 - Never run in Godot yet (downloads blocked in the build environment). Expect a first round of script errors.
 - Runtime navmesh baking: if enemies stand still inside the map, check the bake (Debug > Visible Navigation).

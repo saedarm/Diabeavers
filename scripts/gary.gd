@@ -19,6 +19,7 @@ var big_tooth := false
 var logs := 0
 var rage := 0.0          # 0..100; full = Beaver Rage ready
 var rage_left := 0.0     # seconds of Beaver Rage left
+var rage_kills := 0
 var chomp: Weapon  # Chomp Machine power-up, overrides the current weapon while it lasts
 
 var _cur := 0
@@ -56,6 +57,8 @@ var _step := 0.0
 var _slamming := false
 var _ghost: PlayerDam
 var _log_stack: Node3D
+var _gun_model: Node3D
+var _anim_once := 0.0
 
 
 func _ready() -> void:
@@ -122,7 +125,27 @@ func end_chomp() -> void:
 
 
 func max_hits() -> int:
+	if run and run.mode == "one_hit":
+		return 1
 	return Tuning.JUGG_HITS if run and run.has("juggerlog") else Tuning.BASE_HITS
+
+
+## Sets Gary up for the run's challenge mode.
+func apply_mode() -> void:
+	hits = max_hits()
+	match run.mode:
+		"no_insulin":
+			supplies.counts["fast_pen"] = 0
+			supplies.counts["long_pen"] = 0
+		"sugar_rush":
+			sugar.steady_mult = 2.0
+		"tail_only":
+			_gun.visible = false
+	_style_gun(current())
+
+
+func _power_cost(amount: float) -> float:
+	return amount * (0.5 if run.mode == "sugar_rush" else 1.0)
 
 
 func is_down() -> bool:
@@ -164,7 +187,7 @@ func on_perk(perk: String) -> void:
 	if perk == "juggerlog":
 		hits = max_hits()
 	if perk == "metformin_mojito":
-		sugar.steady_mult = Tuning.METFORMIN_DAMPING
+		sugar.steady_mult = Tuning.METFORMIN_DAMPING * (2.0 if run.mode == "sugar_rush" else 1.0)
 
 
 func add_logs(n: int) -> void:
@@ -177,7 +200,7 @@ func add_rage(amount: float) -> void:
 	if rage_left > 0.0:
 		return
 	var was_full := rage >= 100.0
-	rage = minf(rage + amount, 100.0)
+	rage = minf(rage + amount * (2.0 if run.mode == "sugar_rush" else 1.0), 100.0)
 	if rage >= 100.0 and not was_full:
 		Sfx.play("powerup", 0.0)
 		main.tip("rage")
@@ -291,6 +314,7 @@ func _physics_process(delta: float) -> void:
 		return
 
 	_move(delta, aim)
+	_animate(delta)
 	_update_rage(delta)
 	_update_build()
 	_fire_cd -= delta
@@ -419,8 +443,9 @@ func _update_weapon(delta: float) -> void:
 
 	if Input.is_action_just_pressed("melee") and _melee_cd <= 0.0:
 		if not is_on_floor() and not _slamming:
-			if _can_burn(Tuning.SLAM_SUGAR):
-				sugar.burn_amount(Tuning.SLAM_SUGAR)
+			if _can_burn(_power_cost(Tuning.SLAM_SUGAR)):
+				sugar.burn_amount(_power_cost(Tuning.SLAM_SUGAR))
+				_play_once(["slam", "slap"], 0.5)
 				_slamming = true
 				velocity.y = -22.0
 				_melee_cd = Tuning.MELEE_COOLDOWN
@@ -461,8 +486,30 @@ func _switch(i: int) -> void:
 	Sfx.play("reload", 0.2, -6.0)
 
 
-## Placeholder gun: length per weapon, color per weapon, bright when Pump-a-Punched.
+## Gun model: assets/models/w_<id>.glb (or w_<id>_pap.glb once upgraded) at the Gun
+## marker, with an empty named Muzzle for the flash. Otherwise a coloured box.
 func _style_gun(w: Weapon) -> void:
+	if _gun_model:
+		_gun_model.queue_free()
+		_gun_model = null
+	var hide_all := run != null and run.mode == "tail_only" and chomp == null
+	var model: Node3D = null
+	if w.upgraded:
+		model = Visuals.prop("w_%s_pap" % w.id)
+	if model == null:
+		model = Visuals.prop("w_%s" % w.id)
+	if model and not hide_all:
+		_gun.get_parent().add_child(model)
+		_gun_model = model
+		_gun.visible = false
+		var muzzle := model.find_child("Muzzle", true, false) as Node3D
+		_flash_mesh.position = _gun.get_parent().to_local(muzzle.global_position) if muzzle else Vector3(0, 0, -0.5)
+		return
+	_gun.visible = not hide_all
+	_style_box_gun(w)
+
+
+func _style_box_gun(w: Weapon) -> void:
 	var feel: Array = Weapon.FEEL.get(w.id, [0.02, 0.5])
 	var gun_len: float = feel[1]
 	_gun.mesh = Visuals.box(Vector3(0.12, 0.16, gun_len))
@@ -473,6 +520,8 @@ func _style_gun(w: Weapon) -> void:
 
 
 func _shoot() -> void:
+	if run.mode == "tail_only" and chomp == null:
+		return
 	var w := current()
 	if _fire_cd > 0.0 or reload_left > 0.0:
 		return
@@ -558,6 +607,7 @@ func _thunder(forward: Vector3, dmg: float, radius: float) -> void:
 
 func _melee() -> void:
 	_melee_cd = Tuning.MELEE_COOLDOWN
+	_play_once(["slap"], 0.4)
 	sugar.burn_amount(Tuning.BURN_MELEE)
 	Sfx.play("slap")
 	var tw := create_tween()
@@ -565,6 +615,8 @@ func _melee() -> void:
 	tw.tween_property(_tail, "rotation_degrees:y", 0.0, 0.15)
 	var forward := -_model.global_basis.z
 	var dmg := Tuning.MELEE_DAMAGE * (2.0 if run.has("chompy_cola") else 1.0) * (Tuning.BIG_TOOTH_MULT if big_tooth else 1.0)
+	if run.mode == "tail_only":
+		dmg *= Tuning.TAIL_ONLY_MELEE_MULT
 	if rage_left > 0.0:
 		dmg = 999999.0
 	for node in get_tree().get_nodes_in_group("enemies"):
@@ -575,6 +627,29 @@ func _melee() -> void:
 				and forward.dot(to.normalized()) > 0.3:
 			e.take_damage(dmg, forward, true)
 			hitmarker = 0.15
+
+
+func _play_once(names: Array, seconds: float) -> void:
+	if Visuals.anim(_model, names, 0.05):
+		_anim_once = seconds
+
+
+## Plays Blender actions if Gary's model has them; the placeholder keeps the code wobble.
+func _animate(delta: float) -> void:
+	_anim_once -= delta
+	if _anim_once > 0.0:
+		return
+	var speed := Vector2(velocity.x, velocity.z).length()
+	if _down_left > 0.0:
+		Visuals.anim(_model, ["down", "idle_loop"])
+	elif chew_progress >= 0.0:
+		Visuals.anim(_model, ["chew_loop", "idle_loop"])
+	elif speed > Tuning.WALK_SPEED * 1.2:
+		Visuals.anim(_model, ["sprint_loop", "walk_loop"])
+	elif speed > 0.3:
+		Visuals.anim(_model, ["walk_loop"])
+	else:
+		Visuals.anim(_model, ["idle_loop"])
 
 
 ## Tail Slam: lands from a jump-slap and knocks back everything nearby.
@@ -617,9 +692,10 @@ func _log_toss() -> void:
 		main.hud.flash("No logs. Chew a tree down first.", 1.2)
 		Sfx.play("empty", 0.0)
 		return
-	if not _can_burn(Tuning.TOSS_SUGAR):
+	if not _can_burn(_power_cost(Tuning.TOSS_SUGAR)):
 		return
-	sugar.burn_amount(Tuning.TOSS_SUGAR)
+	sugar.burn_amount(_power_cost(Tuning.TOSS_SUGAR))
+	_play_once(["throw", "slap"], 0.5)
 	add_logs(-1)
 	var t := ThrownLog.new()
 	var forward := -_model.global_basis.z
@@ -634,7 +710,9 @@ func _log_toss() -> void:
 
 func _start_rage() -> void:
 	rage = 0.0
+	rage_kills = 0
 	rage_left = Tuning.RAGE_TIME
+	Sfx.say(Puns.pick(Puns.GARY_BARKS["rage"]), "gary", "gary_rage", true)
 	Sfx.play("moose", 0.0)
 	Sfx.play("round_start", 0.0, -6.0)
 	shake(0.5)
@@ -686,6 +764,8 @@ func _update_build() -> void:
 		wall.global_position = pos
 		wall.rotation.y = rot
 		Sfx.play("thunk", 0.0)
+		if get_tree().get_nodes_in_group("player_dams").size() >= 6:
+			main.trophy("walls_6")
 		Sfx.play("timber", 0.2, -6.0)
 
 
@@ -736,7 +816,10 @@ func _tracer(from: Vector3, to: Vector3, color: Color) -> void:
 
 
 func _use_supplies() -> void:
-	if Input.is_action_just_pressed("insulin"):
+	if run.mode == "no_insulin" and (Input.is_action_just_pressed("insulin") or Input.is_action_just_pressed("long_pen")):
+		main.hud.flash("Denied Coverage: your insurance won't cover insulin.", 1.5)
+		Sfx.play("empty", 0.0)
+	elif Input.is_action_just_pressed("insulin"):
 		if supplies.take("fast_pen"):
 			sugar.drop(Tuning.FAST_PEN_DROP)
 			_dash_time = Tuning.DASH_TIME
@@ -756,12 +839,14 @@ func _use_supplies() -> void:
 		if supplies.take("glucose_tab"):
 			sugar.raise(Tuning.GLUCOSE_TAB_RAISE)
 			Sfx.play("crunch")
+			_play_once(["drink"], 0.8)
 		else:
 			main.hud.flash("Out of glucose tabs.", 1.0)
 	if Input.is_action_just_pressed("juice_box"):
 		if supplies.take("juice_box"):
 			sugar.raise(Tuning.JUICE_RAISE)
 			Sfx.play("slurp")
+			_play_once(["drink"], 0.8)
 		else:
 			main.hud.flash("No juice. Blame the raccoons.", 1.0)
 
@@ -770,7 +855,10 @@ func _interact(delta: float) -> void:
 	var b := _nearest_buyable()
 	if b:
 		prompt = main.describe(b)
-		if Input.is_action_just_pressed("interact"):
+		if b.kind == "quest" and b.id == "valve":
+			if Input.is_action_pressed("interact"):
+				chew_progress = main.quest.valve_hold(delta)
+		elif Input.is_action_just_pressed("interact"):
 			main.try_buy(b)
 		return
 	var chompy := 2.0 if run.has("chompy_cola") else 1.0
@@ -863,6 +951,7 @@ func _go_down(reason: String) -> void:
 			run.lose_perk("quick_glucagon")
 		_down_left = Tuning.REVIVE_TIME
 		Sfx.play("faint", 0.0)
+		Sfx.say(Puns.pick(Puns.GARY_BARKS["down"]), "gary", "gary_down", true)
 		main.hud.flash("DOWN! %s" % reason, 1.5)
 		_slow_mo(1.0)
 		return

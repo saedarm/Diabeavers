@@ -18,6 +18,11 @@ var _resume_button: Button
 var _again_button: Button
 var _settings_first: Control
 var _settings_back_to: Control
+var _trophies: Control
+var _trophy_text: Label
+var _mode_button: Button
+var _mode_desc: Label
+var _notes: Label
 var _t := 0.0
 
 
@@ -29,14 +34,20 @@ func _ready() -> void:
 	_logo = _label(_title, "DIABEAVERS", 30, Vector2(0, 10))
 	_label(_title, "A third-person blood sugar survival game", 8, Vector2(0, 48))
 	_best = _label(_title, "", 8, Vector2(0, 62))
-	_start_button = _button(_title, "START", Vector2(100, 84), _on_start)
-	_button(_title, "SETTINGS", Vector2(100, 108), func() -> void: _open_settings(_title))
-	_button(_title, "QUIT", Vector2(100, 132), func() -> void: get_tree().quit())
+	_start_button = _button(_title, "START", Vector2(100, 76), _on_start)
+	_mode_button = _button(_title, "", Vector2(100, 98), _cycle_mode)
+	_mode_desc = _label(_title, "", 7, Vector2(0, 119))
+	_button(_title, "TROPHIES", Vector2(40, 132), _open_trophies).size = Vector2(76, 20)
+	_button(_title, "SETTINGS", Vector2(122, 132), func() -> void: _open_settings(_title)).size = Vector2(76, 20)
+	_button(_title, "QUIT", Vector2(204, 132), func() -> void: get_tree().quit()).size = Vector2(76, 20)
 	_label(_title, "WASD move  Shift sprint  Mouse aim  LMB shoot  RMB zoom\nR reload  V tail slap  1-3/wheel weapons  E buy/rebuild/snack\nQ fast pen  F long pen  Z glucose tab  X juice  Esc pause\nXbox: LS move  RS look  RT shoot  LT aim  X use  B slap  RB reload  Y swap", 7, Vector2(0, 162))
 
 	_pause = _screen(Color(0, 0, 0, 0.65))
 	_label(_pause, "PAUSED", 24, Vector2(0, 40))
 	_resume_button = _button(_pause, "RESUME", Vector2(100, 90), _resume)
+	_notes = _label(_pause, "", 8, Vector2(0, 170))
+	_notes.size = Vector2(320, 40)
+	_notes.autowrap_mode = TextServer.AUTOWRAP_WORD
 	_button(_pause, "SETTINGS", Vector2(100, 114), func() -> void: _open_settings(_pause))
 	_button(_pause, "QUIT TO TITLE", Vector2(100, 138), _restart)
 
@@ -50,14 +61,18 @@ func _ready() -> void:
 	_settings = _screen(Color(0.05, 0.05, 0.1, 0.92))
 	_build_settings()
 
-	for screen in [_title, _pause, _over, _settings]:
+	_trophies = _screen(Color(0.08, 0.05, 0.02, 0.94))
+	_trophy_text = _label(_trophies, "", 7, Vector2(0, 6))
+	_trophy_text.size = Vector2(320, 200)
+	_button(_trophies, "BACK", Vector2(100, 212), _close_trophies)
+
+	for screen in [_title, _pause, _over, _settings, _trophies]:
 		screen.visible = false
 
 
 func show_title() -> void:
 	_title.visible = true
-	var best := Run.best_round()
-	_best.text = "Best: round %d" % best if best > 0 else "Gary has never survived a round. Yet."
+	_refresh_mode()
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	_start_button.grab_focus()
 
@@ -80,6 +95,10 @@ func _process(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if _trophies.visible and event.is_action_pressed("ui_cancel"):
+		_close_trophies()
+		get_viewport().set_input_as_handled()
+		return
 	if _settings.visible and event.is_action_pressed("ui_cancel"):
 		_close_settings()
 		get_viewport().set_input_as_handled()
@@ -93,6 +112,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif main.is_playing():
 		get_tree().paused = true
 		_pause.visible = true
+		_notes.text = "NOTES: " + main.quest.note()
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 		_resume_button.grab_focus()
 	get_viewport().set_input_as_handled()
@@ -101,6 +121,41 @@ func _unhandled_input(event: InputEvent) -> void:
 func _on_start() -> void:
 	_title.visible = false
 	main.start_game()
+
+
+func _cycle_mode() -> void:
+	var keys := Tuning.MODES.keys()
+	var i := (keys.find(Settings.value("mode")) + 1) % keys.size()
+	Settings.set_value("mode", keys[i])
+	_refresh_mode()
+
+
+func _refresh_mode() -> void:
+	var mode: String = Settings.value("mode")
+	_mode_button.text = "MODE: " + Tuning.MODES[mode]["name"].to_upper()
+	_mode_desc.text = Tuning.MODES[mode]["desc"]
+	var best := Run.best_round(mode)
+	_best.text = ("Best: round %d" % best if best > 0 else "Gary has never survived a round. Yet.") + \
+		"   Trophies %d/%d" % [Achievements.count(), Achievements.LIST.size()]
+
+
+func _open_trophies() -> void:
+	var lines: Array[String] = ["TROPHIES  %d/%d" % [Achievements.count(), Achievements.LIST.size()], ""]
+	for id in Achievements.LIST:
+		var got := Achievements.has(id)
+		lines.append("%s %s - %s" % ["[X]" if got else "[ ]", Achievements.LIST[id][0], Achievements.LIST[id][1]])
+	_trophy_text.text = "\n".join(PackedStringArray(lines))
+	_title.visible = false
+	_trophies.visible = true
+	for child in _trophies.get_children():
+		if child is Button:
+			(child as Button).grab_focus()
+
+
+func _close_trophies() -> void:
+	_trophies.visible = false
+	_title.visible = true
+	_start_button.grab_focus()
 
 
 func _resume() -> void:
@@ -144,11 +199,17 @@ func _close_settings() -> void:
 
 func _build_settings() -> void:
 	_label(_settings, "SETTINGS", 14, Vector2(0, 2))
+	# 18 rows don't fit at 320x240, so the list scrolls (and follows controller focus).
+	var scroll := ScrollContainer.new()
+	scroll.position = Vector2(14, 22)
+	scroll.size = Vector2(296, 214)
+	scroll.follow_focus = true
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_settings.add_child(scroll)
 	var box := VBoxContainer.new()
-	box.position = Vector2(20, 24)
-	box.size = Vector2(280, 190)
+	box.custom_minimum_size = Vector2(280, 0)
 	box.add_theme_constant_override("separation", 1)
-	_settings.add_child(box)
+	scroll.add_child(box)
 
 	_settings_first = _slider(box, "Master volume", "master", 0.0, 1.0, 0.05)
 	_slider(box, "Music volume", "music", 0.0, 1.0, 0.05)
@@ -166,6 +227,8 @@ func _build_settings() -> void:
 	_toggle(box, "Fullscreen", "fullscreen")
 	_toggle(box, "Dr. Heron cutscenes", "cutscenes")
 	_toggle(box, "Tips", "tips")
+	_toggle(box, "Voice lines", "voice")
+	_slider(box, "Voice volume", "voice_volume", 0.0, 1.0, 0.05)
 
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 8)

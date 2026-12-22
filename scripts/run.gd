@@ -13,6 +13,9 @@ var time := 0.0
 var perks: Array[String] = []
 var revives := 0
 var power_on := false
+var mode := "normal"
+var quest_step := 0       # 0 strips, 1 microscope, 2 valve, 3 golem, 4 cured
+var quest_strips := 0
 var powerup_until := {}  # name -> run time it ends
 
 
@@ -35,6 +38,8 @@ func has(perk: String) -> bool:
 
 ## "" if allowed, otherwise the reason.
 func perk_blocker(perk: String) -> String:
+	if perk == "quick_glucagon" and mode == "one_hit":
+		return "Glass Pancreas: no Quick Glucagon for you."
 	if has(perk):
 		return "You already drank that."
 	if perks.size() >= Tuning.MAX_PERKS:
@@ -128,8 +133,12 @@ static func load_save() -> ConfigFile:
 	return cfg
 
 
-static func best_round() -> int:
-	return load_save().get_value("best", "round", 0)
+static func best_round(for_mode := "normal") -> int:
+	return load_save().get_value("best", "round" if for_mode == "normal" else "round_" + for_mode, 0)
+
+
+static func lifetime_kills() -> int:
+	return load_save().get_value("stats", "kills", 0)
 
 
 static func skip_cutscenes() -> bool:
@@ -139,12 +148,12 @@ static func skip_cutscenes() -> bool:
 ## Saves the run if it beat the best. Returns true on a new best round.
 func save_result() -> bool:
 	var cfg := load_save()
-	var best: int = cfg.get_value("best", "round", 0)
+	var key := "round" if mode == "normal" else "round_" + mode
+	var best: int = cfg.get_value("best", key, 0)
 	cfg.set_value("stats", "runs", int(cfg.get_value("stats", "runs", 0)) + 1)
 	cfg.set_value("stats", "kills", int(cfg.get_value("stats", "kills", 0)) + kills)
 	var new_best := round_num > best
 	if new_best:
-		cfg.set_value("best", "round", round_num)
-		cfg.set_value("best", "kills", kills)
+		cfg.set_value("best", key, round_num)
 	cfg.save(SAVE_PATH)
 	return new_best

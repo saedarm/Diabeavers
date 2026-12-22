@@ -88,6 +88,10 @@ var _rage_bar: ProgressBar
 var _rage_fill: StyleBoxFlat
 var _tip: Label
 var _tip_time := 0.0
+var _pancreas_label: Label
+var _pancreas_bar: ProgressBar
+var _trophy: Label
+var _trophy_time := 0.0
 var _fx: ShaderMaterial
 var _sugar_label: Label
 var _sugar_bar: ProgressBar
@@ -141,6 +145,11 @@ func _ready() -> void:
 	_rage_fill.bg_color = Color(1.0, 0.45, 0.0)
 	_rage_bar = _bar(Vector2(4, 74), _rage_fill, 100.0)
 	_rage_bar.size = Vector2(60, 5)
+	_pancreas_label = _label(_game, Vector2(4, 82), 7)
+	var pancreas_fill := StyleBoxFlat.new()
+	pancreas_fill.bg_color = Color(0.9, 0.1, 0.1)
+	_pancreas_bar = _bar(Vector2(4, 92), pancreas_fill, 100.0)
+	_pancreas_bar.size = Vector2(60, 4)
 	_perks_label = _label(_game, Vector2(4, 37), 8)
 	_perks_label.visible = false
 	_perk_icons = PerkIcons.new()
@@ -192,6 +201,11 @@ func _ready() -> void:
 	_callout.size = Vector2(320, 16)
 	_callout.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_callout.add_theme_color_override("font_color", Color(1.0, 0.6, 0.9))
+
+	_trophy = _label(self, Vector2(0, 22), 9)
+	_trophy.size = Vector2(320, 14)
+	_trophy.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_trophy.add_theme_color_override("font_color", Color(1.0, 0.85, 0.2))
 
 	_banner = _label(self, Vector2(0, 40), 22)
 	_banner.size = Vector2(320, 60)
@@ -264,9 +278,15 @@ func _process(delta: float) -> void:
 	_round_label.text = str(run.round_num) if run.round_num > 5 else ""
 	_points_label.text = str(run.points)
 
+	var cured := run.quest_step >= 4
+	_pancreas_label.text = "PANCREAS %s" % ("100%" if cured else "3%")
+	_pancreas_bar.value = 100.0 if cured else 3.0
 	var w := gary.current()
 	var reload := "  RELOADING" if gary.reload_left > 0.0 else ""
-	_weapon_label.text = "%s\n%d / %d%s" % [w.display_name(), w.mag, w.reserve, reload]
+	if run.mode == "tail_only" and gary.chomp == null:
+		_weapon_label.text = "TAIL ONLY%s" % ("\nBIG TOOTH" if gary.big_tooth else "")
+	else:
+		_weapon_label.text = "%s\n%d / %d%s" % [w.display_name(), w.mag, w.reserve, reload]
 	var k := gary.supplies
 	var kit_fmt := "Up pen %d  Rt long %d  Dn tab %d  Lt juice %d" if gary.using_pad else "Q pen %d  F long %d  Z tab %d  X juice %d"
 	_kit_label.text = kit_fmt % [
@@ -296,6 +316,9 @@ func _tick_timers(delta: float) -> void:
 		_popup.position.y = 186.0 - (1.0 - _popup_time) * 10.0
 		if _popup_time <= 0.0:
 			_popup_total = 0
+	if _trophy_time > 0.0:
+		_trophy_time -= delta
+		_trophy.modulate.a = clampf(_trophy_time, 0.0, 1.0)
 	if _tip_time > 0.0:
 		_tip_time -= delta
 		_tip.modulate.a = clampf(_tip_time, 0.0, 1.0)
@@ -304,6 +327,11 @@ func _tick_timers(delta: float) -> void:
 func flash(text: String, seconds: float) -> void:
 	_message.text = text
 	_message_time = seconds
+
+
+func trophy(trophy_name: String) -> void:
+	_trophy.text = "TROPHY: " + trophy_name
+	_trophy_time = 4.0
 
 
 func tip(text: String) -> void:

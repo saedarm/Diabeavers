@@ -330,6 +330,58 @@ Poly Haven doesn't require credit, but add a line to `assets/CREDITS.md` for eac
 
 ---
 
+## 9. Animations, guns, voice and the easter egg models
+
+### 9.1 Animations (now played by the code)
+
+Name Blender actions exactly like this. The game plays whichever ones exist; anything missing falls back to the code wobble, so you can add them one at a time. Actions ending in `_loop` loop.
+
+| Model | Action names |
+|---|---|
+| `gary` | `idle_loop`, `walk_loop`, `sprint_loop`, `chew_loop` (rebuilding, snacking, the valve), `slap`, `slam`, `throw`, `drink`, `down`, `die` |
+| zombies (`zombeaver`, `otter`, `raccoon`, `dale`, `moose`, `crew`, `golem`) | `walk_loop`, `run_loop` (sprinters), `crawl_loop` (lost its legs), `chew_loop` (at a dam or wall), `attack`, `rise` (climbing out of the ground), `die` |
+| `dr_heron` | `idle_loop`, `talk_loop`, `point` (when the CRT graph is up) |
+
+**Rigged models and death:** once a model has a skeleton, the game stops pulling it apart into pieces. It plays `die` where the model stands (or tips it over if there's no `die`), then removes it after a few seconds. So unrigged models ragdoll, rigged models need a `die` action.
+
+Rig Gary with the markers from section 1 still in place: parent `Head`, `Tail`, `Gun`, `Mouth` and the pupils to the right bones so they follow the animation.
+
+### 9.2 Gun models
+
+One .glb per gun, attached at Gary's `Gun` marker. The barrel points -Y in Blender, the grip is at the origin. Add an empty named **`Muzzle`** at the barrel tip for the muzzle flash. A `_pap` version is used after Pump-a-Punch if it exists; otherwise the normal model stays.
+
+| Slot | Gun | Look |
+|---|---|---|
+| `w_lancet` / `w_lancet_pap` | The Lancet / The Finger Prick of Doom | A lancing device turned pistol |
+| `w_sugar_glider` | Sugar Glider | SMG with a flying-squirrel stock |
+| `w_insulinator` | The Insulinator | Pump shotgun made from an insulin pen |
+| `w_a1c_47` | A1C-47 | Rifle with a glucose meter for a sight |
+| `w_type2_tommy` | Type 2 Tommy | Drum-mag gun, the drum is a candy tin |
+| `w_dam_buster` | Dam Buster | Launcher that fires rolled-up logs |
+| `w_pancreas_ray` | Pancreas Ray | Retro ray gun with a glowing pancreas in a jar |
+| `w_thunder_dam` | Thunder Dam | Big brass air cannon with a beaver tail fan |
+| `w_chomp_machine` | Chomp Machine | Minigun whose barrels are wind-up chattering teeth |
+
+Keep each gun under 1,500 triangles.
+
+### 9.3 Easter egg models
+
+| Slot | Size | Notes |
+|---|---|---|
+| `golem` | 4 m tall | The Glucose Golem: a lumpy pile of pink sugar crystals with a glowing syrup core and two glowing eyes. Headshot height 2.6 m. Separate crystal chunks ragdoll beautifully. |
+| `quest_strip` | 0.3 m | A glucose test strip, glowing pink. The code spins and floats it. |
+| `quest` (shared by the valve and microscope) | | Not split yet; the valve and microscope use placeholders. Ask for separate slots when you want to model them. |
+
+### 9.4 Voice recordings
+
+Voice lines use Windows text-to-speech until you record your own. Drop a file in `assets/voice/` with one of these names (.ogg, .wav or .mp3) and it replaces the robot voice:
+
+- `heron_01.ogg` to `heron_12.ogg`: Dr. Heron's lines in order (the first line is silence, so start with `heron_02` = "Gary.").
+- `heron_quest.ogg`: the microscope line.
+- `gary_rage`, `gary_down`, `gary_door`, `gary_low`, `gary_high`, `gary_cured`: Gary's barks.
+
+---
+
 ## Appendix: pre-export checklist
 
 - [ ] Built at the size in the slot table, 1 unit = 1 metre.

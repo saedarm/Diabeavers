@@ -104,3 +104,30 @@ static func pick(list: Array) -> String:
 
 static func round_title(round_num: int) -> String:
 	return ROUND_TITLES[(round_num - 1) % ROUND_TITLES.size()]
+
+
+const QUEST := {
+	"strip": "A test strip. It's... sticky. (%d/3)",
+	"strips_done": "Three test strips. Dr. Heron's microscope could read these.",
+	"microscope_no_power": "The microscope needs the clinic power on.",
+	"microscope": "Dr. Heron: The sugar mill's syrup vat is leaking into the river. That's what's raising the dead. Shut the valve.",
+	"valve_hint": "Hold E at the syrup valve in the Sugar Mill.",
+	"valve_done": "The valve is shut. Something in the pond is very, very sweet. And angry.",
+	"golem": "THE GLUCOSE GOLEM",
+	"cured": "THE RIVER IS CURED.\nGary's pancreas has returned from vacation.",
+}
+## Pause-menu notes, cryptic on purpose.
+const QUEST_NOTES := [
+	"Something sticky is scattered around the rooms. (%d/3)",
+	"Dr. Heron keeps a microscope in his office.",
+	"Follow the syrup. The mill has a valve.",
+	"Kill whatever came out of the pond.",
+	"The river is cured. The zombies didn't get the memo.",
+]
+const GARY_BARKS := {
+	"rage": ["Beaver rage!", "I am so mad about my diagnosis!"],
+	"low": ["I need juice.", "Sugar's low, sugar's low."],
+	"high": ["I feel amazing and terrible.", "Too much birch."],
+	"down": ["I'm going down!", "Tell my pancreas I'm sorry."],
+	"door": ["New room. More problems.", "Let's go."],
+}

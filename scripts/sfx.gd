@@ -94,6 +94,52 @@ func set_music(mode: String) -> void:
 	_music_key = key
 
 
+var _voice: AudioStreamPlayer
+var _voice_ready_at := 0.0
+
+
+## Speaks a line. A recording at assets/voice/<key>.ogg (or .wav/.mp3) wins; otherwise
+## Windows text-to-speech, deep and slow for Dr. Heron, high and fast for Gary.
+## Gary's barks are rate-limited so he doesn't talk over himself.
+func say(text: String, who := "gary", key := "", force := false) -> void:
+	if not Settings.value("voice"):
+		return
+	var now := Time.get_ticks_msec() / 1000.0
+	if not force and now < _voice_ready_at:
+		return
+	_voice_ready_at = now + Tuning.VOICE_COOLDOWN
+	if key != "":
+		for ext in ["ogg", "wav", "mp3"]:
+			var path := "res://assets/voice/%s.%s" % [key, ext]
+			if ResourceLoader.exists(path):
+				if _voice == null:
+					_voice = AudioStreamPlayer.new()
+					_voice.bus = "SFX"
+					add_child(_voice)
+				_voice.stream = load(path)
+				_voice.volume_db = linear_to_db(maxf(float(Settings.value("voice_volume")), 0.0001))
+				_voice.play()
+				return
+	if not DisplayServer.has_feature(DisplayServer.FEATURE_TEXT_TO_SPEECH):
+		return
+	var voices := DisplayServer.tts_get_voices_for_language("en")
+	if voices.is_empty():
+		return
+	var vol := int(clampf(float(Settings.value("voice_volume")) * float(Settings.value("master")), 0.0, 1.0) * 100.0)
+	DisplayServer.tts_stop()
+	if who == "heron":
+		DisplayServer.tts_speak(text, voices[0], vol, 0.6, 0.8)
+	else:
+		DisplayServer.tts_speak(text, voices[mini(1, voices.size() - 1)], vol, 1.6, 1.2)
+
+
+func stop_voice() -> void:
+	if DisplayServer.has_feature(DisplayServer.FEATURE_TEXT_TO_SPEECH):
+		DisplayServer.tts_stop()
+	if _voice:
+		_voice.stop()
+
+
 func has_theme_file() -> bool:
 	for path in MUSIC_FILES["title"]:
 		if ResourceLoader.exists(path):

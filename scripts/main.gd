@@ -10,6 +10,7 @@ var map: Map
 var gary: Gary
 var hud: Hud
 var death_reason := ""
+var quest: Quest
 
 var _doctor: Doctor
 var _menu: Menu
@@ -26,6 +27,7 @@ var _safe_ready_round := 0
 var _safe_seal: StaticBody3D
 var _tips_shown := {}
 var _tip_timer := 0.0
+var _last_band := BloodSugar.Band.IN_RANGE
 
 
 func _ready() -> void:
@@ -36,6 +38,9 @@ func _ready() -> void:
 	map = Map.new()
 	add_child(map)
 	map.trap.main = self
+	quest = Quest.new()
+	quest.main = self
+	add_child(quest)
 	gary = Gary.new()
 	gary.main = self
 	gary.position = Vector3(0, 1, 6)
@@ -62,7 +67,9 @@ func _ready() -> void:
 
 func start_game() -> void:
 	run = Run.new()
+	run.mode = Settings.value("mode")
 	gary.run = run
+	gary.apply_mode()
 	phase = Phase.PLAYING
 	_round_active = false
 	_break_left = 4.0
@@ -111,6 +118,17 @@ func _start_round() -> void:
 	map.regrow_trees()
 	Sfx.play("round_start", 0.0)
 	Gary.rumble(0.3, 0.3, 0.6)
+	match r:
+		10:
+			trophy("round_10")
+		20:
+			trophy("round_20")
+		30:
+			trophy("round_30")
+	if r == 10 and run.mode in ["no_insulin", "tail_only"]:
+		trophy(run.mode + "_10")
+	if r == 5 and run.mode == "one_hit":
+		trophy("one_hit_5")
 	var subtitle := "MOOSE ROUND" if Run.is_moose_round(r) else Puns.round_title(r)
 	hud.round_banner(r, subtitle)
 	match r:
@@ -187,6 +205,12 @@ func on_enemy_killed(e: Enemy, melee: bool, award: bool, headshot := false) -> v
 	elif headshot:
 		pts = maxi(pts, Tuning.POINTS_HEADSHOT_KILL)
 		run.headshots += 1
+	if e.kind == "golem":
+		quest.golem_killed()
+	if gary.rage_left > 0.0:
+		gary.rage_kills += 1
+		if gary.rage_kills >= 15:
+			trophy("rage_15")
 	hud.points_popup(run.earn(pts))
 	gary.add_rage(Tuning.RAGE_PER_STYLE_KILL if (headshot or melee) else Tuning.RAGE_PER_KILL)
 	if headshot and _rng.randf() < 0.3:
@@ -257,6 +281,8 @@ func _start_doctor() -> void:
 
 func _on_doctor_done(grade: String) -> void:
 	var bonus: int = Tuning.DOCTOR_BONUS[grade]
+	if grade == "A":
+		trophy("grade_a")
 	run.points += bonus
 	gary.sugar.reset_day_stats()
 	phase = Phase.PLAYING
@@ -268,8 +294,35 @@ func _on_doctor_done(grade: String) -> void:
 
 # ---------------------------------------------------------------- buying
 
+## Unlocks a trophy and shows it, if it's new.
+func trophy(id: String) -> void:
+	if Achievements.unlock(id):
+		hud.trophy(Achievements.LIST[id][0])
+		Sfx.play("perk", 0.0)
+
+
+func spawn_golem() -> void:
+	var e := Enemy.new()
+	e.main = self
+	e.kind = "golem"
+	e.riser = true
+	e.barricade = map.barricades[0]
+	e.position = Vector3(0, 0.05, 0)
+	add_child(e)
+	_alive += 1
+	hud.round_banner(run.round_num, Puns.QUEST["golem"])
+	Sfx.play("round_start", 0.0)
+	gary.shake(0.6)
+
+
 func describe(b: Buyable) -> String:
+	if run.mode == "tail_only" and b.kind in ["wallbuy", "box", "pap"]:
+		return "Tail Only. Guns are for beavers who've given up."
+	if run.mode == "no_insulin" and b.kind == "pharmacy" and b.id in ["fast_pen", "long_pen"]:
+		return "Denied Coverage. The pharmacist just shakes his head."
 	match b.kind:
+		"quest":
+			return quest.describe(b.id)
 		"door":
 			return "E: open %s (%d)" % [Map.AREA_NAMES[b.id], b.cost]
 		"wallbuy":
@@ -315,11 +368,19 @@ func describe(b: Buyable) -> String:
 
 
 func try_buy(b: Buyable) -> void:
+	if run.mode == "tail_only" and b.kind in ["wallbuy", "box", "pap"]:
+		return
+	if run.mode == "no_insulin" and b.kind == "pharmacy" and b.id in ["fast_pen", "long_pen"]:
+		return
 	match b.kind:
+		"quest":
+			if b.id == "microscope":
+				quest.use_microscope()
 		"door":
 			if _pay(b.cost):
 				map.open_area(b.id)
 				Sfx.play("door", 0.0)
+				Sfx.say(Puns.pick(Puns.GARY_BARKS["door"]), "gary", "gary_door")
 				hud.flash("%s OPENED" % Map.AREA_NAMES[b.id].to_upper(), 2.0)
 		"wallbuy":
 			if gary.owns(b.id):
@@ -336,6 +397,8 @@ func try_buy(b: Buyable) -> void:
 				gary.on_perk(b.id)
 				Sfx.play("perk", 0.0)
 				hud.flash(Puns.PERK_JINGLES[b.id], 3.0)
+				if run.perks.size() >= 4:
+					trophy("four_perks")
 		"box":
 			_use_box(b)
 		"pap":
@@ -394,6 +457,8 @@ func try_upgrade(bar: Barricade) -> void:
 		gary.add_logs(-int(up["logs"]))
 		bar.upgrade()
 		Sfx.play("thunk", 0.0)
+		if bar.level >= 3:
+			trophy("electric")
 		hud.flash(Puns.UPGRADE_LINES[up["name"]], 2.0)
 
 
@@ -497,6 +562,7 @@ func _update_boxes(delta: float) -> void:
 					b.offer = ""
 					run.points += Tuning.BOX_COST
 					hud.flash(Puns.BOX_BEAR, 3.0)
+					trophy("bear")
 					b.position = map.next_box_spot(b.position)
 					b.uses = 0
 					b.label.text = "Mystery Lunchbox - %d" % Tuning.BOX_COST
@@ -526,10 +592,14 @@ func _update_tips(delta: float) -> void:
 		if _tip_timer <= 0.0:
 			tip("sugar")
 	var band := gary.sugar.band()
-	if band == BloodSugar.Band.LOW:
-		tip("low")
-	elif band == BloodSugar.Band.HIGH:
-		tip("high")
+	if band != _last_band:
+		if band == BloodSugar.Band.LOW:
+			tip("low")
+			Sfx.say(Puns.pick(Puns.GARY_BARKS["low"]), "gary", "gary_low")
+		elif band == BloodSugar.Band.HIGH:
+			tip("high")
+			Sfx.say(Puns.pick(Puns.GARY_BARKS["high"]), "gary", "gary_high")
+	_last_band = band
 
 
 func _game_over() -> void:
@@ -537,6 +607,8 @@ func _game_over() -> void:
 	Sfx.set_music("title")
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	var new_best := run.save_result()
+	if Run.lifetime_kills() >= 1000:
+		trophy("kills_1000")
 	_menu.show_game_over(run, death_reason, Puns.pick(Puns.GAME_OVER), new_best)
 
 

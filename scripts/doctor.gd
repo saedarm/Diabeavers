@@ -14,6 +14,8 @@ var _lines: Array = []  # [text, seconds, show_graph]
 var _line_time := 0.0
 var _grade := "F"
 var _playing := false
+var _heron: Node3D
+var _line_index := 0
 
 
 func _ready() -> void:
@@ -38,6 +40,7 @@ func play(sugar: BloodSugar, round_num: int) -> void:
 	_lines.append(["They're diet sodas, Gary. I checked.", 2.5, false])
 	_lines.append(["Go back out there. Round %d won't chew itself." % (round_num + 1), 2.5, false])
 	_line_time = 0.0
+	_line_index = 0
 	_playing = true
 	_camera.make_current()
 	_camera.position = Vector3(0, 1.6, 6.0)
@@ -59,6 +62,7 @@ func _process(delta: float) -> void:
 	_light.light_energy = 1.6 if randf() > 0.04 else 0.2
 	if Input.is_action_just_pressed("skip_cutscene"):
 		_lines.clear()
+		Sfx.stop_voice()
 		_next_line()
 		return
 	_line_time -= delta
@@ -73,10 +77,14 @@ func _next_line() -> void:
 		finished.emit(_grade)
 		return
 	var line: Array = _lines.pop_front()
+	_line_index += 1
 	_line_time = line[1]
 	main.hud.cutscene_line(line[0], line[2])
 	if line[0] != "" and line[0] != "...":
-		Sfx.play("beep", 0.3)
+		Sfx.say(line[0], "heron", "heron_%02d" % _line_index, true)
+		# Leave time for the voice to finish the line.
+		_line_time = maxf(_line_time, 0.9 + line[0].length() * 0.075)
+	Visuals.anim(_heron, ["point"] if line[2] else ["talk_loop", "idle_loop"])
 
 
 static func _worst_line(worst: float) -> String:
@@ -119,10 +127,10 @@ func _build_room() -> void:
 	add_child(Visuals.part(Visuals.box(Vector3(0.7, 0.6, 0.6)), Color(0.85, 0.82, 0.7), Vector3(-0.7, 1.2, -0.6)))
 	add_child(Visuals.part(Visuals.box(Vector3(0.55, 0.42, 0.02)), Color(0.1, 0.3, 0.1), Vector3(-0.7, 1.22, -0.29)))
 
-	var heron := Visuals.make("dr_heron", _heron_placeholder)
-	heron.position = Vector3(0.3, 0, -1.6)
-	heron.rotation.y = PI  # face the camera
-	add_child(heron)
+	_heron = Visuals.make("dr_heron", _heron_placeholder)
+	_heron.position = Vector3(0.3, 0, -1.6)
+	_heron.rotation.y = PI  # face the camera
+	add_child(_heron)
 
 	var gary := Visuals.make("gary", func() -> Node3D: return Gary.build_placeholder())
 	gary.position = Vector3(0.2, 0, 2.2)
